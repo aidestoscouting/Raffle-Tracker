@@ -3,171 +3,177 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Troop 66G — Ibanez RG470PB Guitar Raffle Tracker</title>
+  <title>Scout Troop 66G — Ibanez RG470PB Guitar Raffle Tracker</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            scout: {
-              green: '#14532d',
-              dark: '#052e16',
-              accent: '#d97706',
-              gold: '#fbbf24'
-            }
-          }
-        }
-      }
-    };
-  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
-    @keyframes pulseReveal {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.04); }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
     }
-    .winner-pulse {
-      animation: pulseReveal 1.6s ease-in-out infinite;
-    }
-    /* Custom scrollbar for log table */
-    ::-webkit-scrollbar {
-      width: 8px;
+    .table-scroll::-webkit-scrollbar {
       height: 8px;
+      width: 8px;
     }
-    ::-webkit-scrollbar-thumb {
+    .table-scroll::-webkit-scrollbar-thumb {
       background: #cbd5e1;
       border-radius: 9999px;
     }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #94a3b8;
+    @keyframes pulseSoft {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.55; }
+    }
+    .sync-pulse {
+      animation: pulseSoft 1.4s ease-in-out infinite;
     }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-900 min-h-screen antialiased selection:bg-amber-200 selection:text-slate-900">
-  <!-- Top Header Banner -->
-  <header class="bg-gradient-to-r from-emerald-950 via-green-900 to-emerald-950 text-white shadow-lg border-b-4 border-amber-500">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+<body class="bg-slate-100 text-slate-900 min-h-screen antialiased selection:bg-emerald-700 selection:text-white">
+  <!-- Toast Notification Banner (replaces browser alert()) -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-3 sm:px-0 pointer-events-none"></div>
+
+  <!-- Top Scout Troop Banner -->
+  <header class="bg-gradient-to-r from-emerald-950 via-emerald-900 to-amber-900 text-white shadow-lg border-b border-amber-400/30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>
-          <div class="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-300">
-            <span>Scout Troop 66G</span>
+          <div class="inline-flex flex-wrap items-center gap-2 bg-white/10 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-semibold tracking-wide text-amber-200 mb-2">
+            <span>⚜️ SCOUT TROOP 66G</span>
             <span>•</span>
-            <span>Tussahaw District</span>
+            <span>TUSSAHAW DISTRICT</span>
             <span>•</span>
-            <span>Flint River Council</span>
+            <span>FLINT RIVER COUNCIL</span>
           </div>
-          <h1 class="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight mt-1">
-            Ibanez RG470PB Guitar Raffle Tracker
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+            Enclosed Trailer Fundraiser — Guitar Raffle Tracker
           </h1>
-          <p class="text-xs sm:text-sm text-emerald-100 mt-1">
-            Model: <span class="font-semibold text-white">RG470PB 1P-02</span> |
-            S/N: <span class="font-mono font-semibold text-amber-300">SN-240716539</span> |
-            Display: <span class="font-semibold text-white">Macon Street Tacos (McDonough, GA)</span> |
-            Drawing: <span class="font-semibold text-amber-300">Wed, Dec 23 (End of Evening)</span>
+          <p class="text-sm sm:text-base text-emerald-100 mt-1">
+            Prize: <span class="font-bold text-amber-300">Ibanez RG470PB 1P-02</span>
+            <span class="text-emerald-200/90 font-mono text-xs sm:text-sm">(SN: 240716539)</span>
+            • On Display at <span class="font-semibold text-white">Macon Street Tacos, McDonough, GA</span>
           </p>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <span id="statusBadge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-800/90 text-emerald-100 border border-emerald-600/60">
-            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-            Auto-Sync Ready
-          </span>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <!-- Auto-Sync Status Pill -->
+          <div id="syncStatusBadge" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-black/30 border border-white/15 text-xs font-semibold">
+            <span id="syncDot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+            <span id="syncStatusText">Auto-Sync Ready</span>
+          </div>
+
           <button
             type="button"
-            onclick="syncNowFromCloud(true)"
-            class="px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-800 hover:bg-emerald-700 text-white border border-emerald-600/60 transition cursor-pointer"
+            onclick="manualCloudRefresh()"
+            class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 active:scale-[0.99] text-white text-xs sm:text-sm font-semibold border border-white/20 transition cursor-pointer"
           >
             🔄 Refresh Now
           </button>
+
           <button
             type="button"
             onclick="openCloudModal()"
-            class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow transition cursor-pointer"
+            class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 active:scale-[0.99] text-slate-950 text-xs sm:text-sm font-bold shadow transition cursor-pointer"
           >
             ⚙️ Cloud Setup
           </button>
         </div>
       </div>
+
+      <!-- Raffle Timeline & Pricing Strip -->
+      <div class="mt-4 pt-4 border-t border-white/15 grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-sm">
+        <div class="bg-black/20 rounded-xl px-3.5 py-2.5 flex items-center justify-between">
+          <span class="text-emerald-200 font-medium">🎟️ Ticket Pricing</span>
+          <span class="font-bold text-amber-200">$5 / 1 • $20 / 5 • $100 / 30</span>
+        </div>
+        <div class="bg-black/20 rounded-xl px-3.5 py-2.5 flex items-center justify-between">
+          <span class="text-emerald-200 font-medium">📍 Display & Sales Hub</span>
+          <span class="font-bold text-white">Macon Street Tacos (McDonough)</span>
+        </div>
+        <div class="bg-black/20 rounded-xl px-3.5 py-2.5 flex items-center justify-between">
+          <span class="text-emerald-200 font-medium">📅 Raffle Drawing</span>
+          <span class="font-bold text-amber-200">Wed, Dec 23 • End of Evening</span>
+        </div>
+      </div>
     </div>
   </header>
 
-  <!-- Toast / Alert Banner -->
-  <div id="toastContainer" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4 hidden">
-    <div id="toastBox" class="rounded-xl p-4 shadow-md border flex items-start justify-between gap-3">
-      <p id="toastMessage" class="text-sm font-medium"></p>
-      <button type="button" onclick="hideToast()" class="text-xs font-bold uppercase tracking-wider opacity-75 hover:opacity-100 cursor-pointer">
-        Dismiss
-      </button>
-    </div>
-  </div>
-
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-    <!-- Top Summary & Trailer Goal Cards -->
-    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
-        <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Total Tickets Sold</p>
-        <p id="statTicketsSold" class="text-3xl font-extrabold text-slate-900 mt-1">0</p>
-        <p id="statNextTicket" class="text-xs text-slate-500 mt-1">Next ticket: #0001</p>
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- Top KPI Summary Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Total Raised</span>
+          <span class="text-xl">💰</span>
+        </div>
+        <div id="kpiTotalRaised" class="mt-2 text-3xl font-black text-emerald-800">$0.00</div>
+        <p id="kpiGoalSubtext" class="mt-1 text-xs text-slate-500">0% of $5,000.00 enclosed trailer goal</p>
+        <div class="mt-3 w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+          <div id="trailerProgressBar" class="h-full bg-gradient-to-r from-emerald-600 to-amber-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
       </div>
 
-      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
-        <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Total Money Raised</p>
-        <p id="statMoneyRaised" class="text-3xl font-extrabold text-emerald-700 mt-1">$0.00</p>
-        <p id="statEntryCount" class="text-xs text-slate-500 mt-1">Across 0 sale entries</p>
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Tickets Sold</span>
+          <span class="text-xl">🎟️</span>
+        </div>
+        <div id="kpiTicketsSold" class="mt-2 text-3xl font-black text-slate-900">0</div>
+        <p id="kpiAvgTicket" class="mt-1 text-xs text-slate-500">Avg. $0.00 per ticket</p>
       </div>
 
-      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 sm:col-span-2">
-        <div class="flex items-center justify-between gap-2">
-          <div>
-            <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Enclosed Trailer Fundraising Goal</p>
-            <p class="text-lg sm:text-xl font-extrabold text-slate-900 mt-0.5">
-              <span id="goalCurrent">$0</span> / <span id="goalTarget">$5,000</span>
-              <span id="goalPercent" class="text-sm font-bold text-amber-600 ml-2">(0%)</span>
-            </p>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <label for="goalInput" class="text-xs font-semibold text-slate-600">Goal $:</label>
-            <input
-              id="goalInput"
-              type="number"
-              min="100"
-              step="100"
-              value="5000"
-              onchange="updateTrailerGoal(this.value)"
-              class="w-24 px-2.5 py-1 text-sm font-semibold border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600"
-            />
-          </div>
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Raffle Entries</span>
+          <span class="text-xl">🧾</span>
         </div>
-        <div class="w-full bg-slate-200 rounded-full h-3.5 mt-3 overflow-hidden">
-          <div id="goalProgressBar" class="bg-gradient-to-r from-emerald-600 to-amber-500 h-3.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+        <div id="kpiEntryCount" class="mt-2 text-3xl font-black text-slate-900">0</div>
+        <p id="kpiMaconCount" class="mt-1 text-xs text-slate-500">0 at Macon Street Tacos</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Drawing Countdown</span>
+          <span class="text-xl">🎸</span>
         </div>
+        <div id="kpiCountdown" class="mt-2 text-2xl font-black text-amber-700">Dec 23 Evening</div>
+        <p class="mt-1 text-xs text-slate-500">Ibanez RG470PB • SN 240716539</p>
       </div>
     </section>
 
-    <!-- Mode Tabs: Ticket Sales & Log vs Raffle Drawing -->
-    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-300 pb-3">
-      <div class="flex items-center gap-2">
+    <!-- Main Navigation Tabs -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="inline-flex flex-wrap gap-1.5 bg-white p-1.5 rounded-2xl shadow-sm border border-slate-200/80">
         <button
-          id="tabSalesBtn"
+          id="tab-sales"
           type="button"
-          onclick="switchTab('sales')"
-          class="px-4 py-2.5 rounded-xl text-sm font-bold bg-emerald-900 text-white shadow cursor-pointer transition"
+          onclick="switchView('sales')"
+          class="view-tab px-4 py-2 rounded-xl text-sm font-bold bg-emerald-800 text-white shadow-sm transition cursor-pointer"
         >
           🎟️ Ticket Sales & Log
         </button>
         <button
-          id="tabDrawingBtn"
+          id="tab-drawing"
           type="button"
-          onclick="switchTab('drawing')"
-          class="px-4 py-2.5 rounded-xl text-sm font-bold bg-white text-slate-700 hover:bg-slate-200 border border-slate-300 cursor-pointer transition"
+          onclick="switchView('drawing')"
+          class="view-tab px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition cursor-pointer"
         >
-          🏆 Dec 23 Raffle Drawing
+          🏆 Dec 23 Winner Drawing
+        </button>
+        <button
+          id="tab-promo"
+          type="button"
+          onclick="switchView('promo')"
+          class="view-tab px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition cursor-pointer"
+        >
+          📣 Facebook Promo Posts
         </button>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
         <button
           type="button"
-          onclick="exportCsvBackup()"
+          onclick="exportCsv()"
           class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 shadow-sm cursor-pointer transition"
         >
           📄 Export CSV
@@ -183,115 +189,23 @@
           ⬆️ Import JSON
           <input type="file" accept=".json,application/json" onchange="importJsonBackup(event)" class="hidden" />
         </label>
-        <button
-          type="button"
-          onclick="confirmClearAll()"
-          class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 cursor-pointer transition"
-        >
-          🗑️ Clear All
-        </button>
       </div>
     </div>
 
     <!-- VIEW 1: SALES ENTRY & LOG -->
-    <div id="salesView" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <!-- Left Column: Ticket Entry Form -->
-      <section class="lg:col-span-5 bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 h-fit">
+    <section id="view-sales" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Left Column: Entry Form -->
+      <div class="lg:col-span-5 bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
         <div class="flex items-center justify-between mb-4">
-          <h2 id="formHeading" class="text-lg font-extrabold text-slate-900">Record Raffle Sale</h2>
-          <button
-            id="cancelEditBtn"
-            type="button"
-            onclick="resetForm()"
-            class="hidden text-xs font-bold text-rose-600 hover:underline cursor-pointer"
-          >
-            Cancel Edit
-          </button>
+          <h2 id="formTitle" class="text-lg font-extrabold text-slate-900">➕ Record Ticket Sale</h2>
+          <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+            Auto-Save & Populate
+          </span>
         </div>
 
-        <form id="raffleForm" onsubmit="handleFormSubmit(event)" class="space-y-4">
-          <input type="hidden" id="editId" value="" />
+        <form id="entryForm" onsubmit="handleSaleSubmit(event)" class="space-y-4">
+          <input type="hidden" id="editingEntryId" value="" />
 
-          <!-- Pricing Tier Quick Selector -->
-          <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">
-              Select Ticket Tier
-            </label>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              <button
-                type="button"
-                data-tier="1_5"
-                onclick="selectTier('1_5')"
-                class="tier-btn p-2.5 rounded-xl border-2 border-emerald-700 bg-emerald-50 text-center transition cursor-pointer"
-              >
-                <div class="text-sm font-extrabold text-emerald-950">$5</div>
-                <div class="text-xs font-semibold text-emerald-800">1 Ticket</div>
-              </button>
-              <button
-                type="button"
-                data-tier="5_20"
-                onclick="selectTier('5_20')"
-                class="tier-btn p-2.5 rounded-xl border border-slate-300 bg-white hover:border-emerald-600 text-center transition cursor-pointer"
-              >
-                <div class="text-sm font-extrabold text-slate-900">$20</div>
-                <div class="text-xs font-semibold text-slate-600">5 Tickets</div>
-              </button>
-              <button
-                type="button"
-                data-tier="30_100"
-                onclick="selectTier('30_100')"
-                class="tier-btn p-2.5 rounded-xl border border-slate-300 bg-white hover:border-emerald-600 text-center transition cursor-pointer"
-              >
-                <div class="text-sm font-extrabold text-slate-900">$100</div>
-                <div class="text-xs font-semibold text-slate-600">30 Tickets</div>
-              </button>
-              <button
-                type="button"
-                data-tier="custom"
-                onclick="selectTier('custom')"
-                class="tier-btn p-2.5 rounded-xl border border-slate-300 bg-white hover:border-emerald-600 text-center transition cursor-pointer"
-              >
-                <div class="text-sm font-extrabold text-slate-900">Custom</div>
-                <div class="text-xs font-semibold text-slate-600">Qty &amp; $</div>
-              </button>
-            </div>
-          </div>
-
-          <!-- Quantity & Amount -->
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label for="ticketQty" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
-                Tickets Qty *
-              </label>
-              <input
-                id="ticketQty"
-                type="number"
-                min="1"
-                max="500"
-                value="1"
-                required
-                oninput="onQtyOrAmountChange('qty')"
-                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold text-slate-900 focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600"
-              />
-            </div>
-            <div>
-              <label for="amountPaid" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
-                Amount Paid ($) *
-              </label>
-              <input
-                id="amountPaid"
-                type="number"
-                min="0"
-                step="0.01"
-                value="5.00"
-                required
-                oninput="onQtyOrAmountChange('amount')"
-                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold text-emerald-800 focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600"
-              />
-            </div>
-          </div>
-
-          <!-- Buyer Name -->
           <div>
             <label for="buyerName" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
               Buyer Full Name *
@@ -300,280 +214,505 @@
               id="buyerName"
               type="text"
               required
-              placeholder="e.g., Jordan Vance"
-              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-900 focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600"
+              list="buyerSuggestions"
+              oninput="handleBuyerNameInput()"
+              onchange="handleBuyerNameInput()"
+              placeholder="e.g., Jordan Taylor"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/20 outline-none text-sm"
             />
+            <datalist id="buyerSuggestions"></datalist>
+            <p class="text-[11px] text-slate-500 mt-1">
+              Repeat buyers auto-fill phone, email, and location as you type.
+            </p>
           </div>
 
-          <!-- Phone or Email & Payment Method -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label for="buyerContact" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
-                Phone or Email *
+              <label for="buyerPhone" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
+                Phone Number
               </label>
               <input
-                id="buyerContact"
-                type="text"
-                required
-                placeholder="(770) 555-0192 or email"
-                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-900 focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600"
+                id="buyerPhone"
+                type="tel"
+                placeholder="(770) 555-0194"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/20 outline-none text-sm"
               />
             </div>
+            <div>
+              <label for="buyerEmail" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
+                Email Address
+              </label>
+              <input
+                id="buyerEmail"
+                type="email"
+                placeholder="buyer@example.com"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/20 outline-none text-sm"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label for="bundleType" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
+              Ticket Package *
+            </label>
+            <select
+              id="bundleType"
+              onchange="toggleCustomInputs(); updateSalePreview();"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/20 outline-none text-sm font-medium"
+            >
+              <option value="1_for_5">1 Ticket — $5 ($5.00 / ticket)</option>
+              <option value="5_for_20" selected>5 Tickets — $20 ($4.00 / ticket)</option>
+              <option value="30_for_100">30 Tickets — $100 (~$3.33 / ticket)</option>
+              <option value="custom">Custom Tickets & Amount</option>
+            </select>
+          </div>
+
+          <!-- Custom Package Fields -->
+          <div id="customPackageBox" class="hidden grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-xl bg-amber-50/80 border border-amber-200">
+            <div>
+              <label for="customTickets" class="block text-xs font-bold text-amber-950 mb-1">
+                Ticket Quantity *
+              </label>
+              <input
+                id="customTickets"
+                type="number"
+                min="1"
+                step="1"
+                oninput="updateSalePreview()"
+                placeholder="e.g., 10"
+                class="w-full px-3 py-2 rounded-lg border border-amber-300 bg-white text-sm"
+              />
+            </div>
+            <div>
+              <label for="customAmount" class="block text-xs font-bold text-amber-950 mb-1">
+                Total Amount ($) *
+              </label>
+              <input
+                id="customAmount"
+                type="number"
+                min="0"
+                step="0.01"
+                oninput="updateSalePreview()"
+                placeholder="e.g., 40.00"
+                class="w-full px-3 py-2 rounded-lg border border-amber-300 bg-white text-sm"
+              />
+            </div>
+          </div>
+
+          <!-- Live Calculated Sale Summary -->
+          <div class="rounded-xl bg-emerald-950 text-white p-3.5 flex items-center justify-between">
+            <div>
+              <div class="text-[11px] uppercase tracking-wider text-emerald-300 font-semibold">Entry Summary</div>
+              <div id="previewSummaryText" class="text-sm font-bold mt-0.5">5 Raffle Tickets • $20.00</div>
+            </div>
+            <span id="previewBundleBadge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950">
+              5 for $20
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label for="paymentMethod" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
                 Payment Method
               </label>
               <select
                 id="paymentMethod"
-                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-semibold text-slate-900 focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/20 outline-none text-sm"
               >
-                <option value="Cash">Cash (Macon St. Tacos)</option>
+                <option value="Cash">Cash</option>
                 <option value="Venmo">Venmo</option>
-                <option value="Card / Square">Card / Square</option>
+                <option value="Cash App">Cash App</option>
+                <option value="Zelle">Zelle</option>
                 <option value="Check">Check</option>
-                <option value="Other">Other</option>
+                <option value="Card / Other">Card / Other</option>
+              </select>
+            </div>
+            <div>
+              <label for="location" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
+                Sales Location
+              </label>
+              <select
+                id="location"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/20 outline-none text-sm"
+              >
+                <option value="Macon Street Tacos (Display)">Macon Street Tacos (Display)</option>
+                <option value="Troop Meeting / Event">Troop Meeting / Event</option>
+                <option value="Scoutmaster Direct">Scoutmaster Direct</option>
+                <option value="Other Community Sale">Other Community Sale</option>
               </select>
             </div>
           </div>
 
-          <!-- Ticket Numbers + Auto-Assign -->
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-1">
-              <label for="ticketNumbers" class="block text-xs font-bold uppercase tracking-wider text-slate-600">
-                Ticket Numbers *
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="sellerName" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
+                Scout / Leader Seller
               </label>
-              <button
-                type="button"
-                onclick="autoAssignTicketNumbers()"
-                class="text-xs font-bold text-emerald-700 hover:text-emerald-900 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1 rounded-lg border border-emerald-200 cursor-pointer transition"
-              >
-                ⚡ Auto-Assign Next
-              </button>
+              <input
+                id="sellerName"
+                type="text"
+                placeholder="e.g., Scoutmaster or Scout name"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/20 outline-none text-sm"
+              />
             </div>
-            <input
-              id="ticketNumbers"
-              type="text"
-              required
-              placeholder="e.g., 0001 or 0002-0006"
-              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-sm font-semibold text-slate-900 focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600"
-            />
-            <p class="text-[11px] text-slate-500 mt-1">
-              Separate individual numbers with commas or use ranges (e.g., <span class="font-mono">0001, 0002</span> or <span class="font-mono">0001-0005</span>).
-            </p>
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label for="ticketNumbers" class="block text-xs font-bold uppercase tracking-wider text-slate-600">
+                  Ticket # / Stub Range
+                </label>
+                <button
+                  type="button"
+                  onclick="autoPopulateNextTickets(true)"
+                  class="text-[11px] font-bold text-emerald-700 hover:text-emerald-900 cursor-pointer"
+                >
+                  ✨ Next #s
+                </button>
+              </div>
+              <input
+                id="ticketNumbers"
+                type="text"
+                placeholder="e.g., #101–#105"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/20 outline-none text-sm font-mono"
+              />
+            </div>
           </div>
 
-          <!-- Optional Notes -->
           <div>
             <label for="notes" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
-              Notes (Optional)
+              Notes
             </label>
             <input
               id="notes"
               type="text"
-              placeholder="e.g., Logged at counter on Friday night"
-              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm text-slate-900 focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600"
+              placeholder="Optional note (e.g., paid at counter while viewing guitar)"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/20 outline-none text-sm"
             />
           </div>
 
-          <button
-            id="submitBtn"
-            type="submit"
-            class="w-full py-3.5 px-4 rounded-xl bg-emerald-800 hover:bg-emerald-900 active:scale-[0.99] text-white font-extrabold text-sm sm:text-base shadow-md transition cursor-pointer"
-          >
-            + Save Raffle Sale Entry
-          </button>
-        </form>
-      </section>
-
-      <!-- Right Column: Search, Filter & Sales Table -->
-      <section class="lg:col-span-7 bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-          <div>
-            <h2 class="text-lg font-extrabold text-slate-900">Ticket Sales Log</h2>
-            <p class="text-xs text-slate-500">Search by buyer name, phone/email, ticket number, or payment method</p>
+          <div class="flex flex-wrap items-center gap-2.5 pt-2">
+            <button
+              id="submitEntryBtn"
+              type="submit"
+              class="flex-1 min-w-[160px] py-3 px-4 rounded-xl bg-emerald-800 hover:bg-emerald-900 active:scale-[0.99] text-white font-bold text-sm shadow-md transition cursor-pointer"
+            >
+              💾 Save Raffle Entry
+            </button>
+            <button
+              id="cancelEditBtn"
+              type="button"
+              onclick="resetEntryForm()"
+              class="hidden py-3 px-4 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm transition cursor-pointer"
+            >
+              Cancel
+            </button>
           </div>
-          <div class="flex items-center gap-2">
+        </form>
+      </div>
+
+      <!-- Right Column: Search, Filter & Entries Table -->
+      <div class="lg:col-span-7 bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">📋 Raffle Ticket Ledger</h2>
+            <p id="ledgerSubtitle" class="text-xs text-slate-500">Showing 0 entries • Syncs automatically across devices</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
             <input
               id="searchInput"
               type="search"
               oninput="renderSalesTable()"
-              placeholder="Search tickets or buyers..."
-              class="w-full sm:w-56 px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600"
+              placeholder="Search buyer, phone, stub #, seller..."
+              class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/20 outline-none w-full sm:w-56"
             />
             <select
-              id="paymentFilter"
+              id="locationFilter"
               onchange="renderSalesTable()"
-              class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-700 focus:ring-2 focus:ring-emerald-600"
+              class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:border-emerald-700 outline-none"
             >
-              <option value="ALL">All Pay</option>
-              <option value="Cash">Cash</option>
-              <option value="Venmo">Venmo</option>
-              <option value="Card / Square">Card</option>
-              <option value="Check">Check</option>
-              <option value="Other">Other</option>
+              <option value="ALL">All Locations</option>
+              <option value="Macon Street Tacos (Display)">Macon Street Tacos</option>
+              <option value="Troop Meeting / Event">Troop Meeting</option>
+              <option value="Scoutmaster Direct">Scoutmaster Direct</option>
+              <option value="Other Community Sale">Other Sale</option>
             </select>
           </div>
         </div>
 
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
+        <div class="table-scroll overflow-x-auto rounded-xl border border-slate-200">
+          <table class="w-full text-left border-collapse min-w-[640px]">
             <thead>
-              <tr class="border-b-2 border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                <th class="py-3 pr-3">Buyer &amp; Contact</th>
-                <th class="py-3 px-3">Tickets</th>
-                <th class="py-3 px-3">Paid</th>
-                <th class="py-3 px-3">Method</th>
-                <th class="py-3 pl-3 text-right">Actions</th>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold uppercase tracking-wider text-slate-600">
+                <th class="py-3 px-3.5">Buyer & Contact</th>
+                <th class="py-3 px-3.5">Package & Stubs</th>
+                <th class="py-3 px-3.5 text-right">Tickets</th>
+                <th class="py-3 px-3.5 text-right">Amount</th>
+                <th class="py-3 px-3.5">Location & Pay</th>
+                <th class="py-3 px-3.5 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody id="salesTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+            <tbody id="salesTableBody" class="divide-y divide-slate-100 text-sm">
+              <!-- Populated dynamically -->
+            </tbody>
           </table>
         </div>
-        <div id="emptyState" class="hidden text-center py-10 text-slate-500">
-          <p class="font-semibold">No matching raffle entries found.</p>
-          <p class="text-xs mt-1">Add a new ticket sale on the left or clear your search filter.</p>
-        </div>
-      </section>
-    </div>
+      </div>
+    </section>
 
-    <!-- VIEW 2: RAFFLE DRAWING MODE (DEC 23, 2026) -->
-    <section id="drawingView" class="hidden bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200">
-      <div class="max-w-3xl mx-auto text-center space-y-6">
-        <div>
-          <span class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-100 text-amber-900 border border-amber-300">
-            Official Drawing • Wednesday, December 23, 2026
-          </span>
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">
-            Ibanez RG470PB Grand Prize Drawing
-          </h2>
-          <p class="text-sm text-slate-600 mt-1">
-            Serial Number <span class="font-mono font-bold text-slate-900">240716539</span> • Benefiting Scout Troop 66G Enclosed Trailer Fund
-          </p>
-        </div>
-
-        <div id="drawingPoolSummary" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-sm font-semibold text-slate-700">
-          Loading ticket pool...
-        </div>
-
-        <!-- Drum / Reveal Stage -->
-        <div id="winnerStage" class="bg-gradient-to-br from-emerald-950 via-green-900 to-slate-900 text-white rounded-3xl p-8 shadow-xl border-4 border-amber-400/80 min-h-[220px] flex flex-col items-center justify-center">
-          <p class="text-xs uppercase tracking-widest text-amber-300 font-bold mb-2">Winning Ticket Number</p>
-          <div id="drumTicketDisplay" class="text-5xl sm:text-6xl font-mono font-extrabold tracking-wider text-white">
-            #----
+    <!-- VIEW 2: DEC 23 WINNER DRAWING -->
+    <section id="view-drawing" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-5 border-b border-slate-200">
+          <div>
+            <span class="inline-block text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-amber-100 text-amber-900 mb-2">
+              Official Drawing • Wednesday, December 23 (End of Evening)
+            </span>
+            <h2 class="text-2xl font-extrabold text-slate-900">
+              🎸 Ibanez RG470PB 1P-02 Winner Selection
+            </h2>
+            <p class="text-sm text-slate-600 mt-1">
+              Serial Number: <span class="font-mono font-bold text-slate-900">240716539</span> • Weighted fairly by total tickets purchased across all entries.
+            </p>
           </div>
-          <p id="winnerDetails" class="mt-4 text-base sm:text-lg font-medium text-emerald-100 max-w-xl">
-            Click "Draw Winning Ticket" below when ready to announce the winner at the end of the evening on December 23, 2026.
+
+          <button
+            type="button"
+            onclick="drawRaffleWinner()"
+            class="px-5 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 font-extrabold text-sm shadow-md transition cursor-pointer"
+          >
+            🎲 Draw Weighted Raffle Winner
+          </button>
+        </div>
+
+        <div id="winnerShowcase" class="mt-6">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: FACEBOOK PROMO POSTS -->
+    <section id="view-promo" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200/80">
+        <div class="mb-5">
+          <h2 class="text-xl font-extrabold text-slate-900">📣 Ready-to-Post Facebook Announcements</h2>
+          <p class="text-sm text-slate-600 mt-1">
+            Copy and paste these posts to Troop, family, and McDonough / Macon Street Tacos community groups.
           </p>
         </div>
 
-        <div class="flex flex-wrap items-center justify-center gap-3">
-          <button
-            id="drawWinnerBtn"
-            type="button"
-            onclick="startRaffleDrawing()"
-            class="px-6 py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-base shadow-lg transition cursor-pointer"
-          >
-            🎲 Draw Winning Ticket
-          </button>
-          <button
-            type="button"
-            onclick="copyWinnerSummary()"
-            class="px-5 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-sm shadow transition cursor-pointer"
-          >
-            📋 Copy Winner Announcement
-          </button>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <!-- Post 1: Launch Post -->
+          <div class="rounded-2xl border border-slate-200 p-4 flex flex-col justify-between bg-slate-50/60">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-800">1. Launch & Display</span>
+                <button
+                  type="button"
+                  onclick="copyPromoText('promoPost1')"
+                  class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white cursor-pointer"
+                >
+                  📋 Copy
+                </button>
+              </div>
+              <pre id="promoPost1" class="whitespace-pre-wrap font-sans text-xs sm:text-sm text-slate-800 bg-white p-3.5 rounded-xl border border-slate-200 leading-relaxed">🎸✨ WIN AN IBANEZ RG470PB GUITAR & SUPPORT SCOUT TROOP 66G! ✨🎸
+
+Scout Troop 66G (Tussahaw District, Flint River Council) is raising funds toward an enclosed trailer for our Scouts' outdoor adventures—and we're raffling off an Ibanez RG470PB 1P-02 (SN: 240716539)!
+
+See the guitar in person on display at Macon Street Tacos in McDonough and grab your tickets today!
+
+🎟️ Ticket Pricing:
+• 1 Ticket for $5
+• 5 Tickets for $20
+• 30 Tickets for $100
+
+📅 Drawing Date: Wednesday, December 23 at the end of the evening!
+
+Message us or stop by Macon Street Tacos to get your entries in and help our Scouts hit the road for their next adventure! #ScoutTroop66G #FlintRiverCouncil #TussahawDistrict #McDonoughGA #MaconStreetTacos #GuitarRaffle #Scouting</pre>
+            </div>
+          </div>
+
+          <!-- Post 2: Macon Street Tacos Spotlight -->
+          <div class="rounded-2xl border border-slate-200 p-4 flex flex-col justify-between bg-slate-50/60">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-amber-800">2. Macon Street Tacos Spotlight</span>
+                <button
+                  type="button"
+                  onclick="copyPromoText('promoPost2')"
+                  class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white cursor-pointer"
+                >
+                  📋 Copy
+                </button>
+              </div>
+              <pre id="promoPost2" class="whitespace-pre-wrap font-sans text-xs sm:text-sm text-slate-800 bg-white p-3.5 rounded-xl border border-slate-200 leading-relaxed">🌮🎶 Tacos, Guitars & Scouting in McDonough! 🎶🌮
+
+Huge thank you to Macon Street Tacos in McDonough for hosting our Scout Troop 66G raffle guitar display! Come check out the Ibanez RG470PB 1P-02 (SN: 240716539) in person while grabbing a bite.
+
+Every ticket helps Scout Troop 66G (Tussahaw District, Flint River Council) purchase an enclosed trailer to haul gear safely to campouts and high-adventure trips.
+
+🎟️ $5 for 1 • $20 for 5 • $100 for 30
+🗓️ Winner drawn Wednesday, Dec 23 at the end of the evening!
+
+#McDonough #MaconStreetTacos #ScoutTroop66G #FlintRiverCouncil #SupportScouting</pre>
+            </div>
+          </div>
+
+          <!-- Post 3: Final Push / Bundle Reminder -->
+          <div class="rounded-2xl border border-slate-200 p-4 flex flex-col justify-between bg-slate-50/60">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-slate-800">3. Bundle & Countdown Reminder</span>
+                <button
+                  type="button"
+                  onclick="copyPromoText('promoPost3')"
+                  class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white cursor-pointer"
+                >
+                  📋 Copy
+                </button>
+              </div>
+              <pre id="promoPost3" class="whitespace-pre-wrap font-sans text-xs sm:text-sm text-slate-800 bg-white p-3.5 rounded-xl border border-slate-200 leading-relaxed">🎸 Want maximum chances to take home the Ibanez RG470PB (SN: 240716539)? 🎸
+
+Check out our ticket bundles for Scout Troop 66G's enclosed trailer fund:
+✅ 1 ticket = $5
+✅ 5 tickets = $20 (Save $5!)
+✅ 30 tickets = $100 (Save $50!)
+
+View the guitar at Macon Street Tacos in McDonough, and mark your calendar—the winner will be announced at the end of the evening on Wednesday, December 23!
+
+#ScoutTroop66G #TussahawDistrict #FlintRiverCouncil #IbanezRG470PB #McDonoughGA</pre>
+            </div>
+          </div>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- Cloud / JSONBin Modal -->
-  <div id="cloudModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
-        <h3 class="text-lg font-extrabold text-slate-900">☁️ JSONBin Cloud Persistence</h3>
-        <button type="button" onclick="closeCloudModal()" class="text-slate-400 hover:text-slate-700 font-bold text-xl leading-none cursor-pointer">
-          &times;
-        </button>
+  <!-- Cloud Sync Settings Modal -->
+  <div id="cloudModal" class="hidden fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-slate-900">⚙️ Cloud Sync & Storage Settings</h3>
+        <button type="button" onclick="closeCloudModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold cursor-pointer">✕</button>
       </div>
 
       <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-        Enter your <a href="https://jsonbin.io" target="_blank" rel="noopener noreferrer" class="text-emerald-700 font-semibold underline">JSONBin.io</a>
-        API Key and Bin ID once per device. After that, every ticket entry, edit, delete, or goal change saves automatically to the cloud and polls every 15 seconds so your 2–3 devices stay in sync.
+        Your JSONBin credentials are pre-configured for automatic syncing across your devices. Changes auto-save locally and push to JSONBin automatically.
       </p>
 
       <div class="space-y-3">
         <div>
-          <label for="jsonbinApiKey" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
-            JSONBin X-Master-Key (or Access Key)
+          <label for="cloudApiKeyInput" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
+            JSONBin X-Master-Key
           </label>
           <input
-            id="jsonbinApiKey"
+            id="cloudApiKeyInput"
             type="password"
             placeholder="$2a$10$..."
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-sm focus:ring-2 focus:ring-emerald-600"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono focus:border-emerald-700 outline-none"
           />
         </div>
+
         <div>
-          <label for="jsonbinId" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
+          <label for="cloudBinIdInput" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
             JSONBin Bin ID
           </label>
           <input
-            id="jsonbinId"
+            id="cloudBinIdInput"
             type="text"
-            placeholder="e.g., 674f...abc"
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-sm focus:ring-2 focus:ring-emerald-600"
+            placeholder="24-character Bin ID"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono focus:border-emerald-700 outline-none"
           />
         </div>
+
         <div>
-          <label for="customCloudUrl" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
-            Optional Custom JSON Endpoint URL (Overrides JSONBin if entered)
+          <label for="trailerGoalInput" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
+            Enclosed Trailer Fundraising Goal ($)
           </label>
           <input
-            id="customCloudUrl"
-            type="url"
-            placeholder="https://example.com/api/raffle-data"
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-xs sm:text-sm focus:ring-2 focus:ring-emerald-600"
+            id="trailerGoalInput"
+            type="number"
+            min="100"
+            step="50"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-emerald-700 outline-none"
           />
         </div>
+
+        <label class="flex items-center gap-2.5 pt-1 cursor-pointer">
+          <input id="cloudAutoSyncCheckbox" type="checkbox" class="w-4 h-4 accent-emerald-800 rounded" />
+          <span class="text-sm font-semibold text-slate-800">Enable automatic background sync across devices</span>
+        </label>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2">
+      <div class="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-slate-200">
         <button
           type="button"
-          onclick="createCloudBin()"
-          class="px-3 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm shadow cursor-pointer transition"
-        >
-          ✨ Create Bin
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2">
-        <button
-          type="button"
-          onclick="createCloudBin()"
-          class="px-3 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm shadow cursor-pointer transition"
+          onclick="createNewJsonBin()"
+          class="px-3.5 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold text-xs sm:text-sm cursor-pointer transition"
         >
           ✨ Create New Bin
         </button>
         <button
           type="button"
-          onclick="saveCloudSettingsAndSync()"
-          class="px-3 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-xs sm:text-sm shadow cursor-pointer transition"
+          onclick="pullStateFromCloud(false)"
+          class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs sm:text-sm cursor-pointer transition"
         >
-          💾 Enable Auto-Sync
+          ⬇️ Pull Cloud Now
         </button>
+        <button
+          type="button"
+          onclick="saveCloudSettingsAndSync()"
+          class="px-4 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-xs sm:text-sm shadow cursor-pointer transition"
+        >
+          💾 Save & Enable Auto-Sync
+        </button>
+      </div>
+
+      <!-- Hidden Danger Zone inside Cloud Setup for safer access to Clear All -->
+      <div class="border-t border-slate-200 pt-3 mt-2">
+        <button
+          type="button"
+          onclick="toggleDangerZone()"
+          class="text-xs font-bold text-slate-500 hover:text-rose-700 cursor-pointer transition"
+        >
+          🔒 Show Danger Zone (Clear All Data)
+        </button>
+        <div id="dangerZonePanel" class="hidden mt-3 p-3.5 rounded-xl bg-rose-50 border border-rose-200 space-y-2.5">
+          <p class="text-xs text-rose-800 font-medium">
+            To prevent accidental taps, type <span class="font-mono font-extrabold">CLEAR</span> below to unlock resetting all raffle entries and winner data.
+          </p>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input
+              id="clearConfirmInput"
+              type="text"
+              oninput="validateClearPhrase()"
+              placeholder="Type CLEAR to unlock"
+              class="flex-1 px-3 py-2 rounded-lg border border-rose-300 bg-white font-mono text-xs sm:text-sm font-bold text-rose-900 focus:ring-2 focus:ring-rose-500"
+            />
+            <button
+              id="dangerClearBtn"
+              type="button"
+              disabled
+              onclick="confirmClearAll()"
+              class="px-4 py-2 rounded-lg bg-rose-600 disabled:bg-rose-300 disabled:cursor-not-allowed hover:bg-rose-700 text-white font-bold text-xs sm:text-sm shadow cursor-pointer transition"
+            >
+              🗑️ Clear All Entries
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
   <!-- Custom Confirm Modal (replaces browser confirm()) -->
-  <div id="confirmModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
       <h3 id="confirmTitle" class="text-lg font-extrabold text-slate-900">Confirm Action</h3>
-      <p id="confirmMessage" class="text-sm text-slate-600"></p>
-      <div class="flex items-center justify-end gap-2 pt-2">
+      <p id="confirmMessage" class="text-sm text-slate-600 leading-relaxed"></p>
+      <div class="flex items-center justify-end gap-2.5 pt-2">
         <button
           type="button"
           onclick="closeConfirmModal()"
-          class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50 cursor-pointer"
+          class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm cursor-pointer"
         >
           Cancel
         </button>
@@ -589,30 +728,1367 @@
   </div>
 
   <script>
-    /**
-     * Scout Troop 66G Guitar Raffle Tracker
-     * Handles state persistence (localStorage + JSONBin + JSON export/import),
-     * ticket number expansion/auto-assignment, fundraising stats, and drawing mode.
-     */
-    const STORAGE_KEY = 'troop66g_raffle_state_v2';
-    const JSONBIN_BASE = 'https://api.jsonbin.io/v3/b';
+    // Pre-configured JSONBin credentials for Scout Troop 66G automatic multi-device sync
+    const DEFAULT_CLOUD_CONFIG = {
+      apiKey: '$2a$10$kO.d9vMG7Nkt6CvP.XNZsen04IZ4XKmvOXu51ax6awGzHMZTt4t2q',
+      binId: '6b09ec281b390e1b559c9705'
+    };
+
+    const STORAGE_KEY = 'troop66g_guitar_raffle_v1';
+    const DRAFT_STORAGE_KEY = 'troop66g_raffle_draft_v1';
+    const BUYER_MEMORY_KEY = 'troop66g_known_buyers_v1';
+    const AUTO_SAVE_INTERVAL_MS = 10000; // Regular periodic auto-save check every 10s
+    const AUTO_SYNC_INTERVAL_MS = 15000; // Regular cloud pull interval every 15s
 
     let state = {
-      meta: {
+      entries: [],
+      trailerGoal: 5000,
+      lastWinner: null,
+      cloud: {
+        apiKey: DEFAULT_CLOUD_CONFIG.apiKey,
+        binId: DEFAULT_CLOUD_CONFIG.binId,
+        autoSync: true,
+        lastSyncedAt: null,
+        dirty: false
+      }
+    };
+
+    let autoSyncTimer = null;
+    let periodicSaveTimer = null;
+    let isSyncing = false;
+    let draftSaveTimer = null;
+    let pendingConfirmCallback = null;
+
+    // Show non-blocking toast notifications
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+
+      const styles = {
+        success: 'bg-emerald-900 text-white border-emerald-500',
+        error: 'bg-rose-900 text-white border-rose-500',
+        info: 'bg-slate-900 text-white border-amber-400'
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-lg text-xs sm:text-sm font-semibold transition-all duration-300 ${styles[type] || styles.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-6px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3400);
+    }
+
+    // Format currency consistently
+    function formatMoney(num) {
+      const val = Number(num) || 0;
+      return val.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+    }
+
+    // Escape HTML to prevent XSS in dynamic table/cards
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Load known repeat buyers from local storage so buyer names/phones/emails auto-populate
+    function loadKnownBuyers() {
+      try {
+        const raw = localStorage.getItem(BUYER_MEMORY_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (err) {
+        return [];
+      }
+    }
+
+    // Persist repeat buyer contact info for fast auto-populate at Macon Street Tacos
+    function rememberBuyerFromEntry(entry) {
+      if (!entry || !entry.buyerName) return;
+      try {
+        const buyers = loadKnownBuyers();
+        const key = entry.buyerName.trim().toLowerCase();
+        const filtered = buyers.filter(b => (b.buyerName || '').trim().toLowerCase() !== key);
+        filtered.unshift({
+          buyerName: entry.buyerName.trim(),
+          buyerPhone: (entry.buyerPhone || '').trim(),
+          buyerEmail: (entry.buyerEmail || '').trim(),
+          location: entry.location || 'Macon Street Tacos (Display)',
+          sellerName: (entry.sellerName || '').trim(),
+          updatedAt: new Date().toISOString()
+        });
+        localStorage.setItem(BUYER_MEMORY_KEY, JSON.stringify(filtered.slice(0, 150)));
+        refreshBuyerDatalist();
+      } catch (err) {
+        console.warn('Could not save buyer auto-populate memory:', err);
+      }
+    }
+
+    // Rebuild the buyer datalist suggestions from both saved buyers and current entries
+    function refreshBuyerDatalist() {
+      const datalist = document.getElementById('buyerSuggestions');
+      if (!datalist) return;
+
+      const map = new Map();
+      loadKnownBuyers().forEach(b => {
+        if (b && b.buyerName) {
+          map.set(b.buyerName.trim().toLowerCase(), b);
+        }
+      });
+      (state.entries || []).forEach(e => {
+        if (e && e.buyerName) {
+          const k = e.buyerName.trim().toLowerCase();
+          if (!map.has(k)) {
+            map.set(k, {
+              buyerName: e.buyerName.trim(),
+              buyerPhone: e.buyerPhone || '',
+              buyerEmail: e.buyerEmail || ''
+            });
+          }
+        }
+      });
+
+      datalist.innerHTML = '';
+      Array.from(map.values()).slice(0, 100).forEach(b => {
+        const opt = document.createElement('option');
+        opt.value = b.buyerName;
+        const contactHint = [b.buyerPhone, b.buyerEmail].filter(Boolean).join(' • ');
+        if (contactHint) {
+          opt.label = `${b.buyerName} (${contactHint})`;
+        }
+        datalist.appendChild(opt);
+      });
+    }
+
+    // Auto-populate phone, email, location, or seller when an existing buyer name is typed/selected
+    function handleBuyerNameInput() {
+      const nameInput = document.getElementById('buyerName');
+      if (!nameInput) return;
+      const typed = nameInput.value.trim().toLowerCase();
+      if (typed) {
+        const allKnown = [
+          ...loadKnownBuyers(),
+          ...(state.entries || [])
+        ];
+        const match = allKnown.find(b => (b.buyerName || '').trim().toLowerCase() === typed);
+        if (match) {
+          const phoneEl = document.getElementById('buyerPhone');
+          const emailEl = document.getElementById('buyerEmail');
+          const locEl = document.getElementById('location');
+          const sellerEl = document.getElementById('sellerName');
+
+          if (phoneEl && !phoneEl.value.trim() && match.buyerPhone) {
+            phoneEl.value = match.buyerPhone;
+          }
+          if (emailEl && !emailEl.value.trim() && match.buyerEmail) {
+            emailEl.value = match.buyerEmail;
+          }
+          if (locEl && match.location && !document.getElementById('editingEntryId')?.value) {
+            locEl.value = match.location;
+          }
+          if (sellerEl && !sellerEl.value.trim() && match.sellerName) {
+            sellerEl.value = match.sellerName;
+          }
+        }
+      }
+      scheduleDraftSave();
+    }
+
+    // Save current in-progress entry form so accidental reloads/tab switches don't lose work
+    function saveEntryDraft() {
+      try {
+        const editingId = document.getElementById('editingEntryId')?.value || '';
+        const draft = {
+          editingEntryId: editingId,
+          buyerName: document.getElementById('buyerName')?.value || '',
+          buyerPhone: document.getElementById('buyerPhone')?.value || '',
+          buyerEmail: document.getElementById('buyerEmail')?.value || '',
+          bundleType: document.getElementById('bundleType')?.value || '5_for_20',
+          customTickets: document.getElementById('customTickets')?.value || '',
+          customAmount: document.getElementById('customAmount')?.value || '',
+          paymentMethod: document.getElementById('paymentMethod')?.value || 'Cash',
+          location: document.getElementById('location')?.value || 'Macon Street Tacos (Display)',
+          sellerName: document.getElementById('sellerName')?.value || '',
+          ticketNumbers: document.getElementById('ticketNumbers')?.value || '',
+          notes: document.getElementById('notes')?.value || '',
+          updatedAt: new Date().toISOString()
+        };
+        localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft));
+      } catch (err) {
+        console.warn('Draft auto-save failed:', err);
+      }
+    }
+
+    function scheduleDraftSave() {
+      if (draftSaveTimer) clearTimeout(draftSaveTimer);
+      draftSaveTimer = setTimeout(() => {
+        saveEntryDraft();
+      }, 250);
+    }
+
+    function clearEntryDraft() {
+      try {
+        localStorage.removeItem(DRAFT_STORAGE_KEY);
+      } catch (err) {
+        // Ignore storage errors
+      }
+    }
+
+    // Restore any saved draft and auto-populate sensible defaults on load
+    function restoreEntryDraftIfPresent() {
+      try {
+        const raw = localStorage.getItem(DRAFT_STORAGE_KEY);
+        if (!raw) return;
+        const draft = JSON.parse(raw);
+        if (!draft || typeof draft !== 'object') return;
+
+        const hasMeaningfulData = [
+          draft.buyerName,
+          draft.buyerPhone,
+          draft.buyerEmail,
+          draft.customTickets,
+          draft.customAmount,
+          draft.ticketNumbers,
+          draft.notes,
+          draft.sellerName
+        ].some(v => typeof v === 'string' && v.trim().length > 0);
+
+        if (!hasMeaningfulData && !draft.editingEntryId) return;
+
+        if (document.getElementById('editingEntryId')) document.getElementById('editingEntryId').value = draft.editingEntryId || '';
+        if (document.getElementById('buyerName')) document.getElementById('buyerName').value = draft.buyerName || '';
+        if (document.getElementById('buyerPhone')) document.getElementById('buyerPhone').value = draft.buyerPhone || '';
+        if (document.getElementById('buyerEmail')) document.getElementById('buyerEmail').value = draft.buyerEmail || '';
+        if (document.getElementById('bundleType')) document.getElementById('bundleType').value = draft.bundleType || '5_for_20';
+        if (document.getElementById('customTickets')) document.getElementById('customTickets').value = draft.customTickets || '';
+        if (document.getElementById('customAmount')) document.getElementById('customAmount').value = draft.customAmount || '';
+        if (document.getElementById('paymentMethod')) document.getElementById('paymentMethod').value = draft.paymentMethod || 'Cash';
+        if (document.getElementById('location')) document.getElementById('location').value = draft.location || 'Macon Street Tacos (Display)';
+        if (document.getElementById('sellerName')) document.getElementById('sellerName').value = draft.sellerName || '';
+        if (document.getElementById('ticketNumbers')) document.getElementById('ticketNumbers').value = draft.ticketNumbers || '';
+        if (document.getElementById('notes')) document.getElementById('notes').value = draft.notes || '';
+
+        toggleCustomInputs();
+        updateSalePreview();
+        if (draft.editingEntryId) {
+          document.getElementById('formTitle').textContent = '✏️ Edit Raffle Entry';
+          document.getElementById('submitEntryBtn').textContent = '💾 Update Raffle Entry';
+          document.getElementById('cancelEditBtn').classList.remove('hidden');
+        }
+      } catch (err) {
+        console.warn('Could not restore draft:', err);
+      }
+    }
+
+    // Auto-populate suggested ticket numbers & seller name when requested or needed
+    function autoPopulateNextTickets(force = false) {
+      const ticketInput = document.getElementById('ticketNumbers');
+      if (!ticketInput) return;
+      if (!force && ticketInput.value.trim().length > 0) return;
+
+      const { tickets } = calculateSaleDetails();
+      const count = Math.max(1, Math.min(200, Number(tickets) || 1));
+
+      let maxNum = 0;
+      (state.entries || []).forEach(entry => {
+        if (!entry || !entry.ticketNumbers) return;
+        const matches = String(entry.ticketNumbers).match(/\d+/g);
+        if (matches) {
+          matches.forEach(numStr => {
+            const n = parseInt(numStr, 10);
+            if (!Number.isNaN(n) && n > maxNum) {
+              maxNum = n;
+            }
+          });
+        }
+      });
+
+      const start = maxNum + 1;
+      const end = start + count - 1;
+      const generated = start === end ? `#${start}` : `#${start}–#${end}`;
+      ticketInput.value = generated;
+      scheduleDraftSave();
+      if (force) {
+        showToast(`Auto-populated ticket range ${generated}.`, 'info');
+      }
+    }
+
+    // Auto-populate default seller name from most recent entry if empty
+    function autoPopulateDefaultSeller() {
+      const sellerInput = document.getElementById('sellerName');
+      if (!sellerInput || sellerInput.value.trim()) return;
+      const latestWithSeller = (state.entries || []).find(e => e && e.sellerName && e.sellerName.trim());
+      if (latestWithSeller) {
+        sellerInput.value = latestWithSeller.sellerName.trim();
+        scheduleDraftSave();
+      }
+    }
+
+    // Wire form fields so typing/changing automatically saves drafts & updates live preview
+    function bindAutoPopulateAndDraftListeners() {
+      const watchedIds = [
+        'buyerPhone',
+        'buyerEmail',
+        'bundleType',
+        'customTickets',
+        'customAmount',
+        'paymentMethod',
+        'location',
+        'sellerName',
+        'ticketNumbers',
+        'notes'
+      ];
+
+      watchedIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('input', () => {
+          updateSalePreview();
+          scheduleDraftSave();
+        });
+        el.addEventListener('change', () => {
+          updateSalePreview();
+          scheduleDraftSave();
+        });
+      });
+
+      const bundleEl = document.getElementById('bundleType');
+      if (bundleEl) {
+        bundleEl.addEventListener('change', () => {
+          const ticketInput = document.getElementById('ticketNumbers');
+          if (ticketInput && !ticketInput.value.trim()) {
+            autoPopulateNextTickets(false);
+          }
+        });
+      }
+    }
+
+    // Load persisted local state safely
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.entries)) {
+          state.entries = parsed.entries;
+        }
+        if (typeof parsed.trailerGoal === 'number' && parsed.trailerGoal > 0) {
+          state.trailerGoal = parsed.trailerGoal;
+        }
+        if (parsed.lastWinner) {
+          state.lastWinner = parsed.lastWinner;
+        }
+        if (parsed.cloud && typeof parsed.cloud === 'object') {
+          state.cloud = {
+            apiKey: parsed.cloud.apiKey || DEFAULT_CLOUD_CONFIG.apiKey,
+            binId: parsed.cloud.binId || DEFAULT_CLOUD_CONFIG.binId,
+            autoSync: parsed.cloud.autoSync !== false,
+            lastSyncedAt: parsed.cloud.lastSyncedAt || null,
+            dirty: Boolean(parsed.cloud.dirty)
+          };
+        }
+      } catch (err) {
+        console.error('Failed to load local state:', err);
+        showToast('Could not read local saved data; starting fresh.', 'error');
+      }
+    }
+
+    // Save state locally
+    function saveLocalState() {
+      try {
+        const payload = {
+          entries: state.entries,
+          trailerGoal: state.trailerGoal,
+          lastWinner: state.lastWinner,
+          updatedAt: new Date().toISOString(),
+          cloud: {
+            apiKey: state.cloud.apiKey,
+            binId: state.cloud.binId,
+            autoSync: state.cloud.autoSync,
+            lastSyncedAt: state.cloud.lastSyncedAt,
+            dirty: state.cloud.dirty
+          }
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        refreshBuyerDatalist();
+      } catch (err) {
+        console.error('Local save failed:', err);
+        showToast('Could not save data locally in this browser.', 'error');
+      }
+    }
+
+    function hasCloudConfig() {
+      return Boolean(state.cloud.apiKey && state.cloud.apiKey.trim() && state.cloud.binId && state.cloud.binId.trim());
+    }
+
+    function updateSyncStatusUI(statusText, dotColorClass, animate = false) {
+      const textEl = document.getElementById('syncStatusText');
+      const dotEl = document.getElementById('syncDot');
+      if (textEl) textEl.textContent = statusText;
+      if (dotEl) {
+        dotEl.className = `w-2.5 h-2.5 rounded-full ${dotColorClass} ${animate ? 'sync-pulse' : ''}`;
+      }
+    }
+
+    // Push current state to JSONBin
+    async function pushStateToCloud(silent = false) {
+      if (!hasCloudConfig()) {
+        if (!silent) showToast('Enter your JSONBin API Key and Bin ID in Cloud Setup first.', 'error');
+        updateSyncStatusUI('Local Only', 'bg-amber-400');
+        return false;
+      }
+
+      if (isSyncing) return false;
+      isSyncing = true;
+      updateSyncStatusUI('Saving to Cloud...', 'bg-sky-400', true);
+
+      try {
+        const res = await fetch(`https://api.jsonbin.io/v3/b/${encodeURIComponent(state.cloud.binId.trim())}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Master-Key': state.cloud.apiKey.trim()
+          },
+          body: JSON.stringify({
+            troop: 'Scout Troop 66G',
+            district: 'Tussahaw District',
+            council: 'Flint River Council',
+            prize: 'Ibanez RG470PB 1P-02 (SN: 240716539)',
+            displayLocation: 'Macon Street Tacos, McDonough, GA',
+            drawingDate: '2026-12-23',
+            trailerGoal: state.trailerGoal,
+            entries: state.entries,
+            lastWinner: state.lastWinner,
+            updatedAt: new Date().toISOString()
+          })
+        });
+
+        if (!res.ok) {
+          throw new Error(`JSONBin save HTTP ${res.status}`);
+        }
+
+        state.cloud.dirty = false;
+        state.cloud.lastSyncedAt = new Date().toISOString();
+        saveLocalState();
+        updateSyncStatusUI('Cloud Synced', 'bg-emerald-400', false);
+        if (!silent) showToast('Saved & synced to JSONBin cloud!', 'success');
+        return true;
+      } catch (err) {
+        console.error('Cloud push failed:', err);
+        updateSyncStatusUI('Cloud Save Retry', 'bg-rose-400', false);
+        if (!silent) showToast('Cloud sync failed—saved locally on this device.', 'error');
+        return false;
+      } finally {
+        isSyncing = false;
+      }
+    }
+
+    // Pull latest state from JSONBin
+    async function pullStateFromCloud(silent = false) {
+      if (!hasCloudConfig()) {
+        if (!silent) showToast('Enter your JSONBin API Key and Bin ID in Cloud Setup first.', 'error');
+        return false;
+      }
+
+      if (isSyncing) return false;
+      isSyncing = true;
+      if (!silent) updateSyncStatusUI('Syncing...', 'bg-sky-400', true);
+
+      try {
+        const res = await fetch(`https://api.jsonbin.io/v3/b/${encodeURIComponent(state.cloud.binId.trim())}/latest`, {
+          method: 'GET',
+          headers: {
+            'X-Master-Key': state.cloud.apiKey.trim()
+          }
+        });
+
+        if (!res.ok) {
+          throw new Error(`JSONBin fetch HTTP ${res.status}`);
+        }
+
+        const data = await res.json();
+        const record = data?.record;
+
+        if (record && typeof record === 'object') {
+          if (Array.isArray(record.entries)) {
+            state.entries = record.entries;
+          }
+          if (typeof record.trailerGoal === 'number' && record.trailerGoal > 0) {
+            state.trailerGoal = record.trailerGoal;
+          }
+          if ('lastWinner' in record) {
+            state.lastWinner = record.lastWinner || null;
+          }
+          state.cloud.dirty = false;
+          state.cloud.lastSyncedAt = new Date().toISOString();
+          saveLocalState();
+          renderAll();
+          updateSyncStatusUI('Cloud Synced', 'bg-emerald-400', false);
+          if (!silent) showToast('Pulled latest entries from JSONBin!', 'success');
+        }
+        return true;
+      } catch (err) {
+        console.error('Cloud pull failed:', err);
+        updateSyncStatusUI('Offline / Retry', 'bg-amber-400', false);
+        if (!silent) showToast('Could not pull from JSONBin right now.', 'error');
+        return false;
+      } finally {
+        isSyncing = false;
+      }
+    }
+
+    // Create a brand new JSONBin bin directly from the modal
+    async function createNewJsonBin() {
+      const apiKeyInput = document.getElementById('cloudApiKeyInput');
+      const apiKey = (apiKeyInput?.value || state.cloud.apiKey || '').trim();
+      if (!apiKey) {
+        showToast('Please paste your JSONBin X-Master-Key first.', 'error');
+        return;
+      }
+
+      updateSyncStatusUI('Creating Bin...', 'bg-sky-400', true);
+      try {
+        const res = await fetch('https://api.jsonbin.io/v3/b', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Master-Key': apiKey,
+            'X-Bin-Name': 'Scout Troop 66G Guitar Raffle'
+          },
+          body: JSON.stringify({
+            troop: 'Scout Troop 66G',
+            district: 'Tussahaw District',
+            council: 'Flint River Council',
+            prize: 'Ibanez RG470PB 1P-02 (SN: 240716539)',
+            displayLocation: 'Macon Street Tacos, McDonough, GA',
+            drawingDate: '2026-12-23',
+            trailerGoal: state.trailerGoal,
+            entries: state.entries,
+            lastWinner: state.lastWinner,
+            updatedAt: new Date().toISOString()
+          })
+        });
+
+        if (!res.ok) {
+          throw new Error(`Create bin failed (${res.status})`);
+        }
+
+        const created = await res.json();
+        const newId = created?.metadata?.id;
+        if (!newId) {
+          throw new Error('Bin ID missing in response');
+        }
+
+        state.cloud.apiKey = apiKey;
+        state.cloud.binId = newId;
+        state.cloud.autoSync = true;
+        state.cloud.dirty = false;
+        state.cloud.lastSyncedAt = new Date().toISOString();
+
+        document.getElementById('cloudBinIdInput').value = newId;
+        saveLocalState();
+        updateSyncStatusUI('Cloud Synced', 'bg-emerald-400', false);
+        showToast(`Created Bin ${newId} and synced!`, 'success');
+      } catch (err) {
+        console.error('Create bin error:', err);
+        updateSyncStatusUI('Bin Error', 'bg-rose-400', false);
+        showToast('Could not create JSONBin. Check your X-Master-Key.', 'error');
+      }
+    }
+
+    function triggerAutoCloudSync() {
+      if (state.cloud.autoSync && hasCloudConfig()) {
+        pushStateToCloud(true);
+      }
+    }
+
+    function manualCloudRefresh() {
+      if (!hasCloudConfig()) {
+        openCloudModal();
+        showToast('Configure your JSONBin credentials to sync across devices.', 'info');
+        return;
+      }
+      if (state.cloud.dirty) {
+        pushStateToCloud(false);
+      } else {
+        pullStateFromCloud(false);
+      }
+    }
+
+    function startAutoSyncLoop() {
+      if (autoSyncTimer) {
+        clearInterval(autoSyncTimer);
+      }
+      if (periodicSaveTimer) {
+        clearInterval(periodicSaveTimer);
+      }
+
+      // Regular auto-save check every 10 seconds whenever local changes are marked dirty
+      periodicSaveTimer = setInterval(() => {
+        saveEntryDraft();
+        saveLocalState();
+        if (state.cloud.autoSync && state.cloud.dirty && hasCloudConfig() && !isSyncing) {
+          pushStateToCloud(true);
+        }
+      }, AUTO_SAVE_INTERVAL_MS);
+
+      // Regular cloud pull every 15 seconds across devices when idle and clean
+      autoSyncTimer = setInterval(() => {
+        if (
+          state.cloud.autoSync &&
+          hasCloudConfig() &&
+          !isSyncing &&
+          !state.cloud.dirty &&
+          document.visibilityState === 'visible'
+        ) {
+          pullStateFromCloud(true);
+        }
+      }, AUTO_SYNC_INTERVAL_MS);
+    }
+
+    // View switching
+    function switchView(viewName) {
+      const views = ['sales', 'drawing', 'promo'];
+      views.forEach(v => {
+        const sec = document.getElementById(`view-${v}`);
+        const tab = document.getElementById(`tab-${v}`);
+        if (sec) sec.classList.toggle('hidden', v !== viewName);
+        if (tab) {
+          if (v === viewName) {
+            tab.className = 'view-tab px-4 py-2 rounded-xl text-sm font-bold bg-emerald-800 text-white shadow-sm transition cursor-pointer';
+          } else {
+            tab.className = 'view-tab px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition cursor-pointer';
+          }
+        }
+      });
+
+      if (viewName === 'drawing') {
+        renderWinnerShowcase();
+      }
+    }
+
+    function toggleCustomInputs() {
+      const bundle = document.getElementById('bundleType').value;
+      const box = document.getElementById('customPackageBox');
+      if (!box) return;
+      if (bundle === 'custom') {
+        box.classList.remove('hidden');
+        box.classList.add('grid');
+      } else {
+        box.classList.add('hidden');
+        box.classList.remove('grid');
+      }
+    }
+
+    function calculateSaleDetails() {
+      const bundle = document.getElementById('bundleType').value;
+      if (bundle === '1_for_5') {
+        return { bundleLabel: '1 for $5', tickets: 1, amount: 5 };
+      }
+      if (bundle === '5_for_20') {
+        return { bundleLabel: '5 for $20', tickets: 5, amount: 20 };
+      }
+      if (bundle === '30_for_100') {
+        return { bundleLabel: '30 for $100', tickets: 30, amount: 100 };
+      }
+
+      const customTickets = parseInt(document.getElementById('customTickets').value, 10);
+      const customAmount = parseFloat(document.getElementById('customAmount').value);
+      return {
+        bundleLabel: 'Custom',
+        tickets: Number.isFinite(customTickets) && customTickets > 0 ? customTickets : 0,
+        amount: Number.isFinite(customAmount) && customAmount >= 0 ? customAmount : 0
+      };
+    }
+
+    function updateSalePreview() {
+      const { bundleLabel, tickets, amount } = calculateSaleDetails();
+      const summaryEl = document.getElementById('previewSummaryText');
+      const badgeEl = document.getElementById('previewBundleBadge');
+      if (summaryEl) {
+        summaryEl.textContent = `${tickets} Raffle ${tickets === 1 ? 'Ticket' : 'Tickets'} • ${formatMoney(amount)}`;
+      }
+      if (badgeEl) {
+        badgeEl.textContent = bundleLabel;
+      }
+    }
+
+    function handleSaleSubmit(event) {
+      event.preventDefault();
+      try {
+        const editingId = document.getElementById('editingEntryId').value.trim();
+        const buyerName = document.getElementById('buyerName').value.trim();
+        const buyerPhone = document.getElementById('buyerPhone').value.trim();
+        const buyerEmail = document.getElementById('buyerEmail').value.trim();
+        const paymentMethod = document.getElementById('paymentMethod').value;
+        const location = document.getElementById('location').value;
+        const sellerName = document.getElementById('sellerName').value.trim();
+        let ticketNumbers = document.getElementById('ticketNumbers').value.trim();
+        const notes = document.getElementById('notes').value.trim();
+
+        if (!buyerName) {
+          showToast('Please enter the buyer name.', 'error');
+          document.getElementById('buyerName').focus();
+          return;
+        }
+
+        const { bundleLabel, tickets, amount } = calculateSaleDetails();
+        if (tickets <= 0 || amount < 0) {
+          showToast('Please enter a valid ticket count and dollar amount.', 'error');
+          return;
+        }
+
+        if (!ticketNumbers) {
+          autoPopulateNextTickets(false);
+          ticketNumbers = document.getElementById('ticketNumbers').value.trim();
+        }
+
+        let activeEntry = null;
+
+        if (editingId) {
+          const idx = state.entries.findIndex(e => e.id === editingId);
+          if (idx !== -1) {
+            activeEntry = {
+              ...state.entries[idx],
+              buyerName,
+              buyerPhone,
+              buyerEmail,
+              bundleType: document.getElementById('bundleType').value,
+              bundleLabel,
+              tickets,
+              amount,
+              paymentMethod,
+              location,
+              sellerName,
+              ticketNumbers,
+              notes,
+              updatedAt: new Date().toISOString()
+            };
+            state.entries[idx] = activeEntry;
+            showToast(`Updated entry for ${buyerName} (${tickets} tickets, ${formatMoney(amount)}).`, 'success');
+          }
+        } else {
+          activeEntry = {
+            id: 'tix_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+            createdAt: new Date().toISOString(),
+            buyerName,
+            buyerPhone,
+            buyerEmail,
+            bundleType: document.getElementById('bundleType').value,
+            bundleLabel,
+            tickets,
+            amount,
+            paymentMethod,
+            location,
+            sellerName,
+            ticketNumbers,
+            notes
+          };
+          state.entries.unshift(activeEntry);
+          showToast(`Saved ${tickets} tickets (${formatMoney(amount)}) for ${buyerName}!`, 'success');
+        }
+
+        rememberBuyerFromEntry(activeEntry);
+        clearEntryDraft();
+        state.cloud.dirty = true;
+        saveLocalState();
+        resetEntryForm();
+        renderAll();
+        triggerAutoCloudSync();
+      } catch (err) {
+        console.error('Error saving raffle entry:', err);
+        showToast('Something went wrong saving that entry.', 'error');
+      }
+    }
+
+    function editEntry(id) {
+      const entry = state.entries.find(e => e.id === id);
+      if (!entry) return;
+
+      switchView('sales');
+      document.getElementById('editingEntryId').value = entry.id;
+      document.getElementById('buyerName').value = entry.buyerName || '';
+      document.getElementById('buyerPhone').value = entry.buyerPhone || '';
+      document.getElementById('buyerEmail').value = entry.buyerEmail || '';
+      document.getElementById('bundleType').value = entry.bundleType || 'custom';
+      document.getElementById('customTickets').value = entry.bundleType === 'custom' ? entry.tickets : '';
+      document.getElementById('customAmount').value = entry.bundleType === 'custom' ? entry.amount : '';
+      document.getElementById('paymentMethod').value = entry.paymentMethod || 'Cash';
+      document.getElementById('location').value = entry.location || 'Macon Street Tacos (Display)';
+      document.getElementById('sellerName').value = entry.sellerName || '';
+      document.getElementById('ticketNumbers').value = entry.ticketNumbers || '';
+      document.getElementById('notes').value = entry.notes || '';
+
+      document.getElementById('formTitle').textContent = '✏️ Edit Raffle Entry';
+      document.getElementById('submitEntryBtn').textContent = '💾 Update Raffle Entry';
+      document.getElementById('cancelEditBtn').classList.remove('hidden');
+
+      toggleCustomInputs();
+      updateSalePreview();
+      saveEntryDraft();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function deleteEntry(id) {
+      const entry = state.entries.find(e => e.id === id);
+      if (!entry) return;
+
+      openConfirmModal(
+        'Delete Raffle Entry?',
+        `Remove ${entry.buyerName}'s entry (${entry.tickets} tickets, ${formatMoney(entry.amount)})?`,
+        () => {
+          state.entries = state.entries.filter(e => e.id !== id);
+          state.cloud.dirty = true;
+          saveLocalState();
+          renderAll();
+          triggerAutoCloudSync();
+          showToast('Entry removed.', 'info');
+        }
+      );
+    }
+
+    function resetEntryForm() {
+      document.getElementById('editingEntryId').value = '';
+      document.getElementById('entryForm').reset();
+      document.getElementById('bundleType').value = '5_for_20';
+      document.getElementById('location').value = 'Macon Street Tacos (Display)';
+      document.getElementById('paymentMethod').value = 'Cash';
+      document.getElementById('formTitle').textContent = '➕ Record Ticket Sale';
+      document.getElementById('submitEntryBtn').textContent = '💾 Save Raffle Entry';
+      document.getElementById('cancelEditBtn').classList.add('hidden');
+      clearEntryDraft();
+      toggleCustomInputs();
+      autoPopulateDefaultSeller();
+      updateSalePreview();
+      saveEntryDraft();
+    }
+
+    function renderKPIs() {
+      const totalRaised = state.entries.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+      const totalTickets = state.entries.reduce((sum, e) => sum + (Number(e.tickets) || 0), 0);
+      const entryCount = state.entries.length;
+      const maconTickets = state.entries
+        .filter(e => (e.location || '').toLowerCase().includes('macon street tacos'))
+        .reduce((sum, e) => sum + (Number(e.tickets) || 0), 0);
+
+      const goal = Math.max(1, Number(state.trailerGoal) || 5000);
+      const pct = Math.min(100, Math.max(0, (totalRaised / goal) * 100));
+      const avgTicket = totalTickets > 0 ? totalRaised / totalTickets : 0;
+
+      document.getElementById('kpiTotalRaised').textContent = formatMoney(totalRaised);
+      document.getElementById('kpiGoalSubtext').textContent = `${pct.toFixed(1)}% of ${formatMoney(goal)} enclosed trailer goal`;
+      document.getElementById('trailerProgressBar').style.width = `${pct}%`;
+
+      document.getElementById('kpiTicketsSold').textContent = totalTickets.toLocaleString();
+      document.getElementById('kpiAvgTicket').textContent = `Avg. ${formatMoney(avgTicket)} per ticket`;
+
+      document.getElementById('kpiEntryCount').textContent = entryCount.toLocaleString();
+      document.getElementById('kpiMaconCount').textContent = `${maconTickets.toLocaleString()} tickets at Macon Street Tacos`;
+
+      // Countdown to Wednesday, Dec 23 evening
+      const now = new Date();
+      let drawYear = now.getFullYear();
+      let drawDate = new Date(drawYear, 11, 23, 20, 0, 0); // Dec 23 at 8:00 PM
+      if (now > new Date(drawYear, 11, 23, 23, 59, 59)) {
+        drawYear += 1;
+        drawDate = new Date(drawYear, 11, 23, 20, 0, 0);
+      }
+      const diffMs = drawDate - now;
+      const daysLeft = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+      const countdownEl = document.getElementById('kpiCountdown');
+      if (daysLeft > 1) {
+        countdownEl.textContent = `${daysLeft} Days Left`;
+      } else if (daysLeft === 1) {
+        countdownEl.textContent = 'Tomorrow • Dec 23';
+      } else if (daysLeft === 0) {
+        countdownEl.textContent = 'Tonight • Dec 23!';
+      } else {
+        countdownEl.textContent = 'Drawing Complete';
+      }
+    }
+
+    function renderSalesTable() {
+      const tbody = document.getElementById('salesTableBody');
+      const subtitle = document.getElementById('ledgerSubtitle');
+      const query = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+      const locFilter = document.getElementById('locationFilter')?.value || 'ALL';
+
+      const filtered = state.entries.filter(entry => {
+        const matchesLoc = locFilter === 'ALL' || entry.location === locFilter;
+        if (!matchesLoc) return false;
+        if (!query) return true;
+
+        const haystack = [
+          entry.buyerName,
+          entry.buyerPhone,
+          entry.buyerEmail,
+          entry.ticketNumbers,
+          entry.sellerName,
+          entry.notes,
+          entry.location,
+          entry.paymentMethod
+        ]
+          .filter(Boolean)
+          .join(' ')
+          .toLowerCase();
+
+        return haystack.includes(query);
+      });
+
+      if (subtitle) {
+        subtitle.textContent = `Showing ${filtered.length} of ${state.entries.length} entries • Syncs automatically`;
+      }
+
+      if (!tbody) return;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-10 px-4 text-center text-slate-500">
+              <div class="text-2xl mb-1">🎟️</div>
+              <div class="font-semibold text-slate-700">No raffle ticket entries yet</div>
+              <div class="text-xs mt-1">Add your first sale on the left—Macon Street Tacos display tickets are ready to track!</div>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filtered
+        .map(entry => {
+          const contactParts = [entry.buyerPhone, entry.buyerEmail].filter(Boolean).join(' • ');
+          const dateLabel = entry.createdAt
+            ? new Date(entry.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+            : '';
+
+          return `
+            <tr class="hover:bg-slate-50/90 transition">
+              <td class="py-3 px-3.5 align-top">
+                <div class="font-bold text-slate-900">${escapeHtml(entry.buyerName)}</div>
+                ${contactParts ? `<div class="text-xs text-slate-500">${escapeHtml(contactParts)}</div>` : ''}
+                ${entry.sellerName ? `<div class="text-[11px] text-emerald-800 font-medium mt-0.5">Seller: ${escapeHtml(entry.sellerName)}</div>` : ''}
+              </td>
+              <td class="py-3 px-3.5 align-top">
+                <span class="inline-block text-xs font-bold px-2 py-0.5 rounded-md bg-amber-100 text-amber-950">
+                  ${escapeHtml(entry.bundleLabel || 'Tickets')}
+                </span>
+                ${entry.ticketNumbers ? `<div class="text-xs font-mono text-slate-700 mt-1">${escapeHtml(entry.ticketNumbers)}</div>` : ''}
+                ${entry.notes ? `<div class="text-[11px] text-slate-500 italic mt-0.5">${escapeHtml(entry.notes)}</div>` : ''}
+              </td>
+              <td class="py-3 px-3.5 align-top text-right font-extrabold text-slate-900">
+                ${Number(entry.tickets) || 0}
+              </td>
+              <td class="py-3 px-3.5 align-top text-right font-extrabold text-emerald-800">
+                ${formatMoney(entry.amount)}
+              </td>
+              <td class="py-3 px-3.5 align-top">
+                <div class="text-xs font-semibold text-slate-800">${escapeHtml(entry.location || '')}</div>
+                <div class="text-[11px] text-slate-500">${escapeHtml(entry.paymentMethod || '')}${dateLabel ? ` • ${dateLabel}` : ''}</div>
+              </td>
+              <td class="py-3 px-3.5 align-top text-right whitespace-nowrap">
+                <button
+                  type="button"
+                  onclick="editEntry('${escapeHtml(entry.id)}')"
+                  class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 mr-1 cursor-pointer"
+                >
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  onclick="deleteEntry('${escapeHtml(entry.id)}')"
+                  class="px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 cursor-pointer"
+                >
+                  Del
+                </button>
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    // Weighted random winner selection across all ticket entries
+    function drawRaffleWinner() {
+      const pool = [];
+      state.entries.forEach(entry => {
+        const count = Math.max(0, parseInt(entry.tickets, 10) || 0);
+        for (let i = 0; i < count; i++) {
+          pool.push(entry);
+        }
+      });
+
+      if (pool.length === 0) {
+        showToast('Add at least one ticket entry before drawing a winner.', 'error');
+        return;
+      }
+
+      const randomIndex = Math.floor(Math.random() * pool.length);
+      const chosen = pool[randomIndex];
+
+      state.lastWinner = {
+        entryId: chosen.id,
+        buyerName: chosen.buyerName,
+        buyerPhone: chosen.buyerPhone || '',
+        buyerEmail: chosen.buyerEmail || '',
+        tickets: chosen.tickets,
+        ticketNumbers: chosen.ticketNumbers || '',
+        location: chosen.location || '',
+        totalPoolTickets: pool.length,
+        drawnAt: new Date().toISOString()
+      };
+
+      state.cloud.dirty = true;
+      saveLocalState();
+      renderWinnerShowcase();
+      triggerAutoCloudSync();
+      showToast(`Winner selected: ${chosen.buyerName}!`, 'success');
+    }
+
+    function renderWinnerShowcase() {
+      const box = document.getElementById('winnerShowcase');
+      if (!box) return;
+
+      const totalTickets = state.entries.reduce((sum, e) => sum + (Number(e.tickets) || 0), 0);
+
+      if (!state.lastWinner) {
+        box.innerHTML = `
+          <div class="rounded-2xl border-2 border-dashed border-slate-200 p-8 text-center">
+            <div class="text-4xl mb-2">🎸</div>
+            <div class="text-lg font-extrabold text-slate-800">No Winner Drawn Yet</div>
+            <p class="text-sm text-slate-500 mt-1">
+              Currently <span class="font-bold text-slate-800">${totalTickets.toLocaleString()}</span> total tickets in the drawing pool.
+              Click <span class="font-bold text-amber-700">Draw Weighted Raffle Winner</span> at the end of the evening on Wednesday, December 23.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      const w = state.lastWinner;
+      const drawnDateStr = w.drawnAt
+        ? new Date(w.drawnAt).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })
+        : '';
+
+      box.innerHTML = `
+        <div class="rounded-2xl bg-gradient-to-br from-emerald-950 via-emerald-900 to-amber-900 text-white p-6 sm:p-8 shadow-lg border border-amber-300/40">
+          <div class="text-xs font-extrabold uppercase tracking-widest text-amber-300 mb-2">
+            🏆 Official Raffle Winner • Ibanez RG470PB (SN: 240716539)
+          </div>
+          <div class="text-3xl sm:text-4xl font-black text-white">${escapeHtml(w.buyerName)}</div>
+          <div class="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+            <div class="bg-black/25 rounded-xl p-3">
+              <div class="text-emerald-200 text-xs">Contact Info</div>
+              <div class="font-bold mt-0.5">${escapeHtml([w.buyerPhone, w.buyerEmail].filter(Boolean).join(' • ') || 'Not listed')}</div>
+            </div>
+            <div class="bg-black/25 rounded-xl p-3">
+              <div class="text-emerald-200 text-xs">Entry Tickets & Stubs</div>
+              <div class="font-bold mt-0.5">${Number(w.tickets) || 0} tickets ${w.ticketNumbers ? `(${escapeHtml(w.ticketNumbers)})` : ''}</div>
+            </div>
+            <div class="bg-black/25 rounded-xl p-3">
+              <div class="text-emerald-200 text-xs">Sales Location & Drawn</div>
+              <div class="font-bold mt-0.5">${escapeHtml(w.location || 'Raffle Pool')}</div>
+              ${drawnDateStr ? `<div class="text-[11px] text-emerald-200/80 mt-0.5">${escapeHtml(drawnDateStr)}</div>` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAll() {
+      renderKPIs();
+      renderSalesTable();
+      renderWinnerShowcase();
+    }
+
+    // Export / Import helpers
+    function exportCsv() {
+      const headers = [
+        'ID',
+        'Created At',
+        'Buyer Name',
+        'Phone',
+        'Email',
+        'Package',
+        'Tickets',
+        'Amount ($)',
+        'Payment Method',
+        'Location',
+        'Seller',
+        'Ticket Numbers',
+        'Notes'
+      ];
+
+      const rows = state.entries.map(e => [
+        e.id,
+        e.createdAt || '',
+        e.buyerName || '',
+        e.buyerPhone || '',
+        e.buyerEmail || '',
+        e.bundleLabel || '',
+        e.tickets || 0,
+        Number(e.amount || 0).toFixed(2),
+        e.paymentMethod || '',
+        e.location || '',
+        e.sellerName || '',
+        e.ticketNumbers || '',
+        e.notes || ''
+      ]);
+
+      const csvContent = [headers, ...rows]
+        .map(row => row.map(cell => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(','))
+        .join('\n');
+
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `troop66g-ibanez-raffle-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Exported CSV spreadsheet.', 'success');
+    }
+
+    function exportJsonBackup() {
+      const backup = {
         troop: 'Scout Troop 66G',
         district: 'Tussahaw District',
         council: 'Flint River Council',
-        guitarModel: 'Ibanez RG470PB 1P-02',
-        serialNumber: 'SN-240716539',
-        venue: 'Macon Street Tacos, McDonough, GA',
-        drawingDate: 'Wednesday, December 23 (End of Evening)'
-      },
-      trailerGoal: 5000,
-      entries: [],
-      cloud: {
-        apiKey: '$2a$10$kO.d9vMG7Nkt6CvP.XNZsen04IZ4XKmvOXu51ax6awGzHMZTt4t2q',
-        binId: '6b09ec281b390e1b559c9705',
-        customUrl: ''
-      },
-      lastWinner: null
-// ... existing code ... -->
+        prize: 'Ibanez RG470PB 1P-02 (SN: 240716539)',
+        exportedAt: new Date().toISOString(),
+        trailerGoal: state.trailerGoal,
+        entries: state.entries,
+        lastWinner: state.lastWinner
+      };
+
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `troop66g-raffle-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Exported JSON backup.', 'success');
+    }
+
+    function importJsonBackup(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || '{}'));
+          if (!Array.isArray(parsed.entries)) {
+            showToast('Invalid JSON backup: missing entries array.', 'error');
+            return;
+          }
+
+          state.entries = parsed.entries;
+          if (typeof parsed.trailerGoal === 'number' && parsed.trailerGoal > 0) {
+            state.trailerGoal = parsed.trailerGoal;
+          }
+          if ('lastWinner' in parsed) {
+            state.lastWinner = parsed.lastWinner || null;
+          }
+
+          state.cloud.dirty = true;
+          saveLocalState();
+          renderAll();
+          triggerAutoCloudSync();
+          showToast(`Imported ${state.entries.length} entries from JSON!`, 'success');
+        } catch (err) {
+          console.error('JSON import error:', err);
+          showToast('Could not parse that JSON file.', 'error');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // Cloud Modal & Failsafe Danger Zone controls
+    function openCloudModal() {
+      document.getElementById('cloudApiKeyInput').value = state.cloud.apiKey || '';
+      document.getElementById('cloudBinIdInput').value = state.cloud.binId || '';
+      document.getElementById('trailerGoalInput').value = state.trailerGoal || 5000;
+      document.getElementById('cloudAutoSyncCheckbox').checked = Boolean(state.cloud.autoSync);
+
+      // Reset danger zone every time modal opens so it stays safely tucked away
+      const panel = document.getElementById('dangerZonePanel');
+      const input = document.getElementById('clearConfirmInput');
+      const btn = document.getElementById('dangerClearBtn');
+      if (panel) panel.classList.add('hidden');
+      if (input) input.value = '';
+      if (btn) btn.disabled = true;
+
+      document.getElementById('cloudModal').classList.remove('hidden');
+    }
+
+    function closeCloudModal() {
+      document.getElementById('cloudModal').classList.add('hidden');
+    }
+
+    function toggleDangerZone() {
+      const panel = document.getElementById('dangerZonePanel');
+      if (!panel) return;
+      panel.classList.toggle('hidden');
+      if (!panel.classList.contains('hidden')) {
+        document.getElementById('clearConfirmInput')?.focus();
+      }
+    }
+
+    function validateClearPhrase() {
+      const input = document.getElementById('clearConfirmInput');
+      const btn = document.getElementById('dangerClearBtn');
+      if (!input || !btn) return;
+      btn.disabled = input.value.trim().toUpperCase() !== 'CLEAR';
+    }
+
+    async function saveCloudSettingsAndSync() {
+      const apiKey = document.getElementById('cloudApiKeyInput').value.trim();
+      const binId = document.getElementById('cloudBinIdInput').value.trim();
+      const goalVal = parseFloat(document.getElementById('trailerGoalInput').value);
+      const autoSync = document.getElementById('cloudAutoSyncCheckbox').checked;
+
+      state.cloud.apiKey = apiKey;
+      state.cloud.binId = binId;
+      state.cloud.autoSync = autoSync;
+      if (Number.isFinite(goalVal) && goalVal > 0) {
+        state.trailerGoal = goalVal;
+      }
+
+      state.cloud.dirty = true;
+      saveLocalState();
+      renderAll();
+      startAutoSyncLoop();
+      closeCloudModal();
+
+      if (hasCloudConfig() && autoSync) {
+        await pushStateToCloud(false);
+      } else {
+        showToast('Settings saved locally.', 'success');
+      }
+    }
+
+    function confirmClearAll() {
+      const phrase = (document.getElementById('clearConfirmInput')?.value || '').trim().toUpperCase();
+      if (phrase !== 'CLEAR') {
+        showToast('Type CLEAR to unlock clearing entries.', 'error');
+        return;
+      }
+
+      openConfirmModal(
+        'Clear All Raffle Entries?',
+        'This will permanently delete all recorded ticket sales and any drawn winner across this device and your synced JSONBin cloud data. Consider exporting a JSON or CSV backup first.',
+        async () => {
+          state.entries = [];
+          state.lastWinner = null;
+          state.cloud.dirty = false;
+          saveLocalState();
+          renderAll();
+          closeCloudModal();
+          await pushStateToCloud(true);
+          showToast('All raffle entries were cleared.', 'info');
+        }
+      );
+    }
+
+    function openConfirmModal(title, message, onProceed) {
+      pendingConfirmCallback = onProceed;
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      pendingConfirmCallback = null;
+      document.getElementById('confirmModal').classList.add('hidden');
+    }
+
+    document.getElementById('confirmProceedBtn').addEventListener('click', async () => {
+      const fn = pendingConfirmCallback;
+      closeConfirmModal();
+      if (typeof fn === 'function') {
+        await fn();
+      }
+    });
+
+    function copyPromoText(elementId) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      const text = el.textContent || '';
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(
+          () => showToast('Copied Facebook post to clipboard!', 'success'),
+          () => fallbackCopy(text)
+        );
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Copied Facebook post to clipboard!', 'success');
+      } catch (err) {
+        showToast('Could not copy automatically; please select and copy manually.', 'error');
+      }
+    }
+
+    function initApp() {
+      loadLocalState();
+      bindAutoPopulateAndDraftListeners();
+      refreshBuyerDatalist();
+      restoreEntryDraftIfPresent();
+      autoPopulateDefaultSeller();
+      toggleCustomInputs();
+      updateSalePreview();
+      renderAll();
+      startAutoSyncLoop();
+
+      // Save draft & local state immediately when page hides or closes
+      window.addEventListener('pagehide', () => {
+        saveEntryDraft();
+        saveLocalState();
+        if (state.cloud.dirty && hasCloudConfig()) {
+          pushStateToCloud(true);
+        }
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') {
+          saveEntryDraft();
+          saveLocalState();
+        } else if (document.visibilityState === 'visible') {
+          autoPopulateDefaultSeller();
+          if (state.cloud.autoSync && hasCloudConfig()) {
+            pullStateFromCloud(true);
+          }
+        }
+      });
+
+      if (hasCloudConfig() && state.cloud.autoSync) {
+        pullStateFromCloud(true);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
